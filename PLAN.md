@@ -11,6 +11,7 @@
 - **Echtzeit-Rendering** in ein pygame-Fenster (640×576 = 160×144 × 4).
 - **Tastatur-Eingabe** (D-Pad, A, B, Start, Select).
 - **Kein Sound** (APU kommt in v2), **kein GBC**, keine Zusatzfeatures.
+- **Python 3.12 + venv** (3.14: pygame 2.6.1 liefert keine Wheel, Source-Build scheitert → Fallback 3.12).
 
 ### Technische Eckdaten (original Game Boy)
 - **CPU:** 4.194304 MHz, 8080-derivat, PC-Start 0x8000.
@@ -70,12 +71,12 @@ GBEmu/
 ## 3. Schritte
 
 ### Step 1 – Scaffolding
-- [ ] venv anlegen (`python -m venv .venv`)
-- [ ] Abhängigkeiten installieren (`pygame`, `pytest`) → `requirements.txt`
-- [ ] Projektstruktur (oben) anlegen, leere `__init__.py`
-- [ ] `PLAN.md` schreiben (dieses Dokument)
-- [ ] `main.py`: ROM-Pfad aus argv übernehmen, leeren Loop mit „loaded" ausgeben
-- **Erledigt wenn:** `python main.py somefile.gb` startet und „loaded" printet (ohne Crash).
+- [x] venv anlegen (`python -m venv .venv`) → Python 3.12 (siehe Scope)
+- [x] Abhängigkeiten installieren (`pygame`, `pytest`) → `requirements.txt`
+- [x] Projektstruktur (oben) anlegen, leere `__init__.py`
+- [x] `PLAN.md` schreiben (dieses Dokument)
+- [x] `main.py`: ROM-Pfad aus argv übernehmen, leeren Loop mit „loaded" ausgeben
+- [x] **Erledigt:** `python main.py somefile.gb` startet und „loaded" printet (ohne Crash)
 
 ### Step 2 – Memory + Cartridge
 - [ ] `constants.py`: Speicherlayout + Timing-Konstanten
@@ -135,4 +136,4 @@ GBEmu/
 ---
 
 ## 5. Nächster Schritt
-**Step 1 – Scaffolding** starten.
+**Step 2 – Memory + Cartridge** starten.
