@@ -20,6 +20,7 @@
   SP=0xFFFE, AF=0x01B0, BC=0x0013, DE=0x00D8, HL=0x014D.
 - **Flags:** nur Z, N, H, C (obere 4 Bit von F).
 - **Frame:** 456 Takte pro Zeile × 154 Zeilen = 70224 Takte pro Frame (~59,7 Hz).
+- **Timing:** CPU-Zeiten in T-Cycles zählen (1 M-Cycle = 4 T-Cycles; T-Cycle = 4.194304 MHz = 1 Dot, vgl. docs/Rendering.md).
 - **Scanline:** 456 Takte · 154 Linien (144 sichtbar + 10 off-screen) · VBlank ab Zeile 144.
 - **Bildauflösung:** 160 × 144 Pixel, 4 Farben (2 Bit/Pixel).
 - **Interrupts:** 0x40 VBlank, 0x48 LCD STAT, 0x50 Timer, 0x58 Serial, 0x60 Joypad.
@@ -84,6 +85,8 @@ GBEmu/
 ### Step 2 – Memory + Cartridge
 - [ ] `constants.py`: Speicherlayout + Timing-Konstanten (aus docs/)
 - [ ] `memory.py`: 64KB-Map (bytearray), I/O-Register-Bereich 0xFF00–0xFF7F
+- [ ] Schreibzugriffe auf 0x0000–0x7FFF (ROM-Bereich) ignorieren – v1 ohne MBC (in echter HW steuern sie den MBC, vgl. docs/Memory_Map.md)
+- [ ] I/O-Sonderfälle über Hooks in memory.py (z. B. Write auf DIV 0xFF04 → reset auf $00)
 - [ ] `cartridge.py`: ROM nach 0x0000 laden (in den ROM-Bereich 0x0000–0x7FFF), Start PC = 0x0100, Fehler bei > 32KB
 - [ ] Kleiner Selbsttest: ROM-Load + PC-Set funktioniert
 - **Erledigt wenn:** Eine ≤ 32KB ROM wird geladen und in die Map geschrieben.
@@ -121,13 +124,16 @@ GBEmu/
 ### Step 8 – CPU: step()-API + Blargg-Test
 - [ ] `step()` / `step_n(n)` API für den Emulator-Loop
 - [ ] Blargg-Test: `cpu_instrs` (tests/roms/)
+- [ ] Serial-Ausgabe (0xFF01/0xFF02) auf die Konsole schreiben (für Blargg-Verifikation)
+- [ ] Nur Einzel-ROMs aus `cpu_instrs/individual` verwenden (32 KB, ohne MBC)
 - **Erledigt wenn:** `pytest` grün + Blargg cpu_instrs bestehen → **CPU fertig**.
 
 ### Step 9 – PPU
 - [ ] Tile-Table (384 Tiles × 8×8, 2 Bit/Pixel, VRAM 0x8000–0x97FF)
 - [ ] 4-Farb-Palette (BGP 0xFF47, OBP0/OBP1 0xFF48–0xFF49)
 - [ ] OAM (40 Einträge), Tile-Map (32×32), STAT-Interrupt (LYC==LY)
-- [ ] Scanline-Rendering auf 160×144
+- [ ] LCDC (0xFF40), STAT-Modi (PPU-Modi 0–3, Interrupt-Select-Bits 1–3), SCY/SCX (0xFF42/0xFF43), LY (0xFF44)
+- [ ] Scanline-Rendering auf 160×144, pro Scanline 456 T-Cycles
 - [ ] `render()` → Frame-Buffer
 - **Erledigt wenn:** `test_ppu.py` grün (bekanntes VRAM-Setup → erwartete Pixelzeile).
 
@@ -139,7 +145,7 @@ GBEmu/
 
 ### Step 11 – Hauptloop + Display
 - [ ] `display.py`: pygame-Window 640×576
-- [ ] Loop: CPU bis Frame-Grenze (70224 Cycles) → PPU-Frame rendern → Surface 4× skalieren → anzeigen
+- [ ] Loop: CPU bis Frame-Grenze (70224 T-Cycles = 17556 M-Cycles) → PPU-Frame rendern → Surface 4× skalieren → anzeigen
 - [ ] ~59,7 FPS über `pygame.Clock`
 - **Erledigt wenn:** ROM läuft im Fenster (stabile Bilder, kein Flackern/Krash).
 
